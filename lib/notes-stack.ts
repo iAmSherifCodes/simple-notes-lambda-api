@@ -7,6 +7,7 @@ import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction, NodejsFunctionProps } from "aws-cdk-lib/aws-lambda-nodejs";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
+import * as iam from 'aws-cdk-lib/aws-iam';
 
 export class NotesStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -77,6 +78,16 @@ export class NotesStack extends Stack {
       methods: [HttpMethod.GET],
       integration: new HttpLambdaIntegration("GetNoteIntegration", getNoteFn),
     });
+
+    // Local emulator only (cdk deploy -c local=true): the emulator invokes with a
+    // source ARN that doesn't match the route-specific permission CDK generates,
+    // so grant a broader wildcard-path permission for GET /notes/{id}.
+    if (this.node.tryGetContext("local") === "true") {
+      getNoteFn.addPermission("LocalEmulatorInvoke", {
+        principal: new iam.ServicePrincipal("apigateway.amazonaws.com"),
+        sourceArn: `arn:aws:execute-api:${this.region}:${this.account}:${api.apiId}/*/*/notes/*`,
+      });
+    }
 
     new CfnOutput(this, "ApiUrl", { value: api.apiEndpoint });
     new CfnOutput(this, "NotesTableName", { value: table.tableName });

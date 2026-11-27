@@ -1,0 +1,14 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /notes/{id}",
+  "rawPath": "/notes/123",
+  "rawQueryString": "",
+  "headers": { "content-type": "application/json" },
+  "pathParameters": { "id": "123" },
+  "requestContext": {
+    "http": { "method": "GET", "path": "/notes/123" },
+    "routeKey": "GET /notes/{id}",
+    "stage": "$default"
+  },
+  "isBase64Encoded": false
+}
